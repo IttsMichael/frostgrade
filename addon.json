@@ -1,0 +1,16 @@
+{
+	"title": "Frost Grade",
+	"type": "effects",
+	"tags": ["scenic", "realism"],
+	"ignore":
+	[
+		"shaders/shaders/*",
+		"*.hlsl",
+		"*.inc",
+		"*.exe",
+		"*.md",
+		"*.txt",
+		"*.json",
+		"*.gitignore"
+	]
+}

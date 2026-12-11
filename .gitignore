@@ -1,0 +1,8 @@
+# ShaderCompile output and tool
+shaders/shaders/
+shaders/include/
+*.exe
+
+# Build output
+*.gma
+*.zip
