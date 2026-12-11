@@ -6,7 +6,7 @@
 //   -> random dither to a few colour levels (the crunchy speckle)
 //
 // Constants (set in the VMT / from Lua, tunable without recompiling):
-//   $c0: x = 1/screen width, y = 1/screen height, z, w = unused
+//   $c0: x = 1/screen width, y = 1/screen height, z = hue centre (0.63), w = hue spread (1 = full range)
 //   $c1: x = frost radius (px), y = frost strength (0..1), z = noise/dither amount (0..1), w = luminosity shift
 //   $c2: x = contrast, y = colour levels per channel, z = glow strength, w = glow radius (px)
 //   $c3: x = view yaw (radians), y = horizontal FOV (radians), z = colour strength (0..1), w = exposure (brightness gain, set from Lua)
@@ -17,6 +17,8 @@
 #include "common.hlsl"
 
 #define TexelSize     Constants0.xy
+#define HueCentre     Constants0.z
+#define HueSpread     Constants0.w
 #define FrostRadius   Constants1.x
 #define FrostStrength Constants1.y
 #define NoiseAmount   Constants1.z
@@ -47,12 +49,13 @@ float hash12(float2 p)
     return frac((p3.x + p3.y) * p3.z);
 }
 
-// Cold hue for a world direction (radians): ~0.47 (green-blue) .. ~0.79 (violet).
+// Cold hue for a world direction (radians). With the default centre 0.63 and
+// spread 1: ~0.47 (green-blue) .. ~0.79 (violet). A smaller spread keeps it blue.
 float coldHue(float angle)
 {
-    return 0.63 + 0.10 * sin(angle)
-                + 0.04 * sin(2.0 * angle + 2.0)
-                + 0.02 * sin(3.0 * angle + 4.0);
+    return HueCentre + HueSpread * (0.10 * sin(angle)
+                                  + 0.04 * sin(2.0 * angle + 2.0)
+                                  + 0.02 * sin(3.0 * angle + 4.0));
 }
 
 float3 hueToRgb(float h)
