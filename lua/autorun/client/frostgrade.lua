@@ -31,16 +31,15 @@ local function SetEnabled(enabled)
 end
 
 -- Auto exposure ---------------------------------------------------------------
--- A few times a second, shrink the game frame (before the filter) to 32x32,
--- read it back and average the brightness. Dark scenes get a higher exposure,
+-- A few times a second, sample the unfiltered game frame and average its
+-- brightness. Dark scenes get a higher exposure,
 -- but only partly, so a dark map still looks darker than a bright one.
 
 local TARGET      = 0.42  -- average brightness exposure aims for (0-1)
 local MIN_EXPOSURE, MAX_EXPOSURE = 0.8, 6
-local MEASURE_INTERVAL = 0.25 -- seconds
+local MEASURE_INTERVAL = 0.4  -- seconds
 local ADAPT_SPEED      = 1.5  -- higher = adjusts faster
 
-local measureRT = GetRenderTarget("frostgrade_measure", 32, 32)
 local measured  = TARGET
 local exposure  = 1
 local nextMeasure = 0
@@ -56,25 +55,26 @@ local function TargetExposure()
 	return math.Clamp(full ^ adapt, MIN_EXPOSURE, MAX_EXPOSURE)
 end
 
-hook.Add("RenderScreenspaceEffects", "frostgrade_measure", function()
+-- Measured right after the world is drawn, so before the screen filter and the
+-- viewmodel. Reads a 24x14 grid of pixels straight from the frame; no render
+-- target switching (that breaks the engine's own post-processing).
+hook.Add("PostDrawTranslucentRenderables", "frostgrade_measure", function(depth, skybox, skybox3d)
+	if depth or skybox or skybox3d then return end
 	if not cvEnabled:GetBool() or cvAdapt:GetFloat() <= 0 then return end
 	if RealTime() < nextMeasure then return end
 	nextMeasure = RealTime() + MEASURE_INTERVAL
 
-	render.UpdateScreenEffectTexture()
-	render.PushRenderTarget(measureRT)
-		render.DrawTextureToScreen(render.GetScreenEffectTexture())
-		render.CapturePixels()
-		local sum = 0
-		for y = 0, 31 do
-			for x = 0, 31 do
-				local r, g, b = render.ReadPixel(x, y)
-				sum = sum + r * 0.299 + g * 0.587 + b * 0.114
-			end
+	local w, h = ScrW(), ScrH()
+	render.CapturePixels()
+	local sum, n = 0, 0
+	for gy = 0, 13 do
+		for gx = 0, 23 do
+			local r, g, b = render.ReadPixel(math.floor((gx + 0.5) * w / 24), math.floor((gy + 0.5) * h / 14))
+			sum = sum + r * 0.299 + g * 0.587 + b * 0.114
+			n = n + 1
 		end
-	render.PopRenderTarget()
-
-	measured = sum / (1024 * 255)
+	end
+	measured = sum / (n * 255)
 end)
 
 -- Every frame: tell the shader which way the camera faces (colour follows the
@@ -97,6 +97,9 @@ end)
 hook.Add("InitPostEntity", "frostgrade_init", function()
 	SetEnabled(cvEnabled:GetBool())
 end)
+
+-- Also apply right away when this file is (re)loaded during a game.
+if IsValid(LocalPlayer()) then SetEnabled(cvEnabled:GetBool()) end
 
 hook.Add("OnScreenSizeChanged", "frostgrade_resize", function()
 	if cvEnabled:GetBool() then ApplySettings() end
