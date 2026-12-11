@@ -6,7 +6,7 @@
 //   -> random dither to a few colour levels (the crunchy speckle)
 //
 // Constants (set in the VMT / from Lua, tunable without recompiling):
-//   $c0: x = 1/screen width, y = 1/screen height, z = warm light pass-through (0 = off), w = how orange a pixel must be to count as warm
+//   $c0: x = 1/screen width, y = 1/screen height, z, w = unused
 //   $c1: x = frost radius (px), y = frost strength (0..1), z = noise/dither amount (0..1), w = luminosity shift
 //   $c2: x = contrast, y = colour levels per channel, z = glow strength, w = glow radius (px)
 //   $c3: x = view yaw (radians), y = horizontal FOV (radians), z = colour strength (0..1), w = exposure (brightness gain, set from Lua)
@@ -17,8 +17,6 @@
 #include "common.hlsl"
 
 #define TexelSize     Constants0.xy
-#define WarmStrength  Constants0.z
-#define WarmThreshold Constants0.w
 #define FrostRadius   Constants1.x
 #define FrostStrength Constants1.y
 #define NoiseAmount   Constants1.z
@@ -75,13 +73,7 @@ float4 main( PS_INPUT i ) : COLOR
     float2 jitter = float2(hash12(pixel), hash12(pixel + 71.7)) * 2.0 - 1.0;
     float3 sharp   = tex2D(TexBase, i.uv).rgb;
     float3 frosted = tex2D(TexBase, i.uv + jitter * FrostRadius * TexelSize).rgb;
-    float3 src = lerp(sharp, frosted, FrostStrength);
-    float g = dot(src, LUMA);
-
-    // How strongly orange this pixel is (candle and fire light), independent of
-    // brightness. Neutral and cold light, and ordinary browns, stay below the threshold.
-    float peak = max(max(src.r, src.g), 0.02);
-    float warm = saturate(((src.r - src.b) / peak - WarmThreshold) * 4.0) * saturate(peak * 10.0) * step(src.b, src.g);
+    float g = dot(lerp(sharp, frosted, FrostStrength), LUMA);
 
     // --- Auto exposure: Lua measures how bright the scene is and lifts dark maps.
     // Curve instead of a plain multiply, so darks lift a lot and whites do not blow out.
@@ -110,11 +102,6 @@ float4 main( PS_INPUT i ) : COLOR
     float3 mapped = g < 0.5 ? lerp(dark, mid, g * 2.0)
                             : lerp(mid, light, g * 2.0 - 1.0);
     float3 color = lerp(float3(g, g, g), mapped, ColorStrength);
-
-    // --- Warm light pass-through (off unless WarmStrength > 0): candle-lit areas
-    // keep an amber tint, with the same brightness the gradient map gave them.
-    float3 amber = hsv(0.075, 0.72, saturate(g * 1.05 + 0.05));
-    color = lerp(color, amber, warm * WarmStrength);
 
     // --- Random dither to a few levels: crunchy speckle. Fixed to the screen
     // (not re-rolled over time), so it doesn't flicker.

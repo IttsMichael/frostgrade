@@ -4,8 +4,6 @@ A cold, dithered duotone screen filter for Garry's Mod. Requires the March 2025 
 
 The image is turned greyscale, darkened, given more contrast and a light frosted-glass scatter, then gradient-mapped from deep indigo through periwinkle to lavender white, with a soft glow on bright spots and a fixed crunchy dither. The colour follows where you look: every direction in the world has its own cold hue (green-blue, blue, violet), so you see a smooth gradient across the screen that slides as you turn.
 
-Optional, off by default: strongly orange light (candles, fire) can keep a warm amber tint while everything else stays cold. Turn it on from Lua with `Material("effects/shaders/frostgrade"):SetFloat("$c0_z", 0.9)` (0 = off). `$c0_w` (default 0.55) sets how orange a pixel must be to count.
-
 ## Install
 1. Download **frostgrade.zip** from the latest release, or get it from whoever sent it to you.
 2. Extract it into **garrysmod** > **addons** in your Garry's Mod install, so you end up with `addons/frostgrade/lua/...`.
