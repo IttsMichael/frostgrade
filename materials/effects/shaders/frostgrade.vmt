@@ -25,11 +25,11 @@ screenspace_general
 	$c2_z 1.2
 	$c2_w 14
 
-	// view yaw + horizontal FOV in radians (set every frame from Lua), colour strength
+	// view yaw + horizontal FOV in radians, colour strength, exposure (yaw/FOV/exposure set from Lua)
 	$c3_x 0
 	$c3_y 1.75
 	$c3_z 0.55
-	$c3_w 0
+	$c3_w 1
 
 	$x360appchooser 1
 	$ignorez        1

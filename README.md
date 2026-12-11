@@ -19,6 +19,7 @@ Addons installed as a folder work normally but don't appear in the in-game Addon
 | `frostgrade_frost` | 0.051 | Frosted-glass strength (0-1) |
 | `frostgrade_noise` | 0.15 | Dither / speckle amount (0-1) |
 | `frostgrade_color` | 0.55 | Strength of the cold colour gradient (0-1) |
+| `frostgrade_adapt` | 0.8 | Brightens dark maps automatically (0 = off, 1 = full). Dark maps still look darker than bright ones |
 
 More values (darkening, contrast, colour levels, glow strength and size) are the `$c1`/`$c2` lines in `materials/effects/shaders/frostgrade.vmt`. Edit them and reload the map, no recompiling needed.
 

@@ -9,7 +9,7 @@
 //   $c0: x = 1/screen width, y = 1/screen height, z, w = unused
 //   $c1: x = frost radius (px), y = frost strength (0..1), z = noise/dither amount (0..1), w = luminosity shift
 //   $c2: x = contrast, y = colour levels per channel, z = glow strength, w = glow radius (px)
-//   $c3: x = view yaw (radians), y = horizontal FOV (radians), z = colour strength (0..1), w = unused
+//   $c3: x = view yaw (radians), y = horizontal FOV (radians), z = colour strength (0..1), w = exposure (brightness gain, set from Lua)
 //
 // The palette hue comes from the direction each screen column looks at, so the
 // frame is a smooth gradient (green-blue -> blue -> violet) that slides as you turn.
@@ -28,6 +28,7 @@
 #define ViewYaw       Constants3.x
 #define HorizFov      Constants3.y
 #define ColorStrength Constants3.z
+#define Exposure      Constants3.w
 
 static const float3 LUMA = float3(0.299, 0.587, 0.114);
 
@@ -73,6 +74,10 @@ float4 main( PS_INPUT i ) : COLOR
     float3 sharp   = tex2D(TexBase, i.uv).rgb;
     float3 frosted = tex2D(TexBase, i.uv + jitter * FrostRadius * TexelSize).rgb;
     float g = dot(lerp(sharp, frosted, FrostStrength), LUMA);
+
+    // --- Auto exposure: Lua measures how bright the scene is and lifts dark maps.
+    // Curve instead of a plain multiply, so darks lift a lot and whites do not blow out.
+    g = 1.0 - pow(max(1.0 - g, 0.0001), Exposure);
 
     // --- Darken, then contrast around mid grey
     g = saturate(g + Luminosity);
