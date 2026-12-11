@@ -8,11 +8,10 @@ screenspace_general
 	$texture3    ""
 
 	// x/y = 1/screen size (overwritten from Lua with the real resolution)
-	// z = hue centre, w = hue spread (1 = green-blue to violet, smaller = only blues)
 	$c0_x 0.00052083
 	$c0_y 0.00092593
-	$c0_z 0.63
-	$c0_w 1
+	$c0_z 0
+	$c0_w 0
 
 	// frost radius px, frost strength, noise/dither amount, luminosity shift
 	$c1_x 3
