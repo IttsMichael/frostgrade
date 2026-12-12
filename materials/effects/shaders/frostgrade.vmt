@@ -15,7 +15,7 @@ screenspace_general
 
 	// frost radius px, frost strength, noise/dither amount, luminosity shift
 	$c1_x 3
-	$c1_y 0.051
+	$c1_y 0.75
 	$c1_z 0.15
 	$c1_w -0.10
 
@@ -28,7 +28,7 @@ screenspace_general
 	// view yaw + horizontal FOV in radians, colour strength, exposure (yaw/FOV/exposure set from Lua)
 	$c3_x 0
 	$c3_y 1.75
-	$c3_z 0.55
+	$c3_z 0.5
 	$c3_w 1
 
 	$x360appchooser 1
